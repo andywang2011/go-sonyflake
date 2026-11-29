@@ -1,0 +1,14 @@
+---
+description: go-sonyflake 库修改约定（MachineID 注入，位布局是契约）
+globs:
+  - "go-sonyflake/**/*"
+---
+
+# go-sonyflake
+
+事实源 [CLAUDE.md](../../CLAUDE.md)；通用规范 [docs/GO_LIBS.md](../../../docs/GO_LIBS.md)。
+
+- 入口 `New(cfg) (*Generator, error)`；MachineID/纪元调用方注入，禁读主机元数据。
+- ID 位布局/纪元变更 = 破坏性 → CHANGELOG + major。
+- 测试：唯一性 + `-race` + 时钟回拨 + 越界构造失败。
+- 提醒打 tag；不碰应用侧 go.mod。
