@@ -1,7 +1,7 @@
 # Changelog
 
 
-## [{ver}] - 2026-11-29
+## [0.2.1] - 2026-11-29
 
 ### Added
 
@@ -9,9 +9,18 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-30
+
+
+### Added
+
+- `lease` subpackage: `Store` (SetNX/Del) and `NewAllocator` to claim machine IDs 1..65535
+  via a Redis-like lease (inspired by demo-app-api machine_id_lease).
+
 ### Changed
 
 - Migrated to `github.com/sony/sonyflake/v2` (`sonyflake.New`, `int` machine IDs, `int64` IDs internally). Public `NextID() (uint64, error)` unchanged; `New` errors now wrap the underlying v2 error.
+
 
 ## [0.2.0] - 2026-11-07
 

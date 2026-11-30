@@ -1,6 +1,6 @@
 # go-sonyflake
 
-Sonyflake ID generator with injectable machine ID and epoch.
+Sonyflake ID generator with injectable machine ID and epoch. See `lease` for Redis-like machine-ID allocation.
 
 ## Install
 
