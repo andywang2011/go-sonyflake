@@ -17,6 +17,10 @@ type Config struct {
 	StartTime time.Time
 	// MachineID is the 1..65535 worker identifier within a datacenter.
 	MachineID uint16
+	// Healthy is optional. When set, NextID calls it first and returns its error
+	// instead of an ID. Pass (*lease.Lease).Err so that a process that lost its
+	// machine-ID lease stops generating IDs another process may now also issue.
+	Healthy func() error
 }
 
 // DefaultConfig returns default start time (2025-01-01 UTC). Set MachineID before New.
@@ -42,7 +46,8 @@ func (c Config) Validate() error {
 
 // Generator produces distributed uint64 IDs.
 type Generator struct {
-	flake *sonyflake.Sonyflake
+	flake   *sonyflake.Sonyflake
+	healthy func() error
 }
 
 // New creates a Generator from Config.
@@ -64,7 +69,7 @@ func New(cfg Config) (*Generator, error) {
 	if err != nil {
 		return nil, fmt.Errorf("sonyflake initialization failed: %w", err)
 	}
-	return &Generator{flake: flake}, nil
+	return &Generator{flake: flake, healthy: cfg.Healthy}, nil
 }
 
 // NextID returns the next unique ID. sonyflake/v2 yields int64 (always
@@ -72,6 +77,11 @@ func New(cfg Config) (*Generator, error) {
 func (g *Generator) NextID() (uint64, error) {
 	if g == nil || g.flake == nil {
 		return 0, fmt.Errorf("sonyflake is not initialized")
+	}
+	if g.healthy != nil {
+		if err := g.healthy(); err != nil {
+			return 0, fmt.Errorf("sonyflake: machine id not usable: %w", err)
+		}
 	}
 	id, err := g.flake.NextID()
 	if err != nil {

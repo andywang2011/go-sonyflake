@@ -1,6 +1,7 @@
 package sonyflake
 
 import (
+	"errors"
 	"testing"
 	"time"
 )
@@ -73,5 +74,28 @@ func TestNextID_UniqueIncreasing(t *testing.T) {
 			t.Fatalf("id %d not greater than %d", id, prev)
 		}
 		prev = id
+	}
+}
+
+func TestNextID_HealthyHook(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.MachineID = 5
+	var failure error
+	cfg.Healthy = func() error { return failure }
+	gen, err := New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := gen.NextID(); err != nil {
+		t.Fatalf("healthy: %v", err)
+	}
+	failure = errors.New("lease lost")
+	_, err = gen.NextID()
+	if err == nil || !errors.Is(err, failure) {
+		t.Fatalf("NextID must fail with the health error, got %v", err)
+	}
+	failure = nil
+	if _, err := gen.NextID(); err != nil {
+		t.Fatalf("recovered: %v", err)
 	}
 }
