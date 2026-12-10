@@ -1,6 +1,6 @@
 module github.com/andywang2011/go-sonyflake/examples
 
-go 1.27.3
+go 1.27.4
 
 require github.com/andywang2011/go-sonyflake v0.0.0
 

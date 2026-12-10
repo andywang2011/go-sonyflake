@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- Minimum Go version is now 1.27.4 (GO-2026-6859, `net/http` `MaxBytesReader` crash).
+
 ### Fixed
 
 - `lease` now renews and owner-checks the lease (S-107). **Breaking (0.x):** `Store` is `SetNX` + `CompareAndExpire` + `CompareAndDelete` (the unconditional `Del` is gone). Both compare-and-* calls must be atomic; Lua scripts are exported as `CompareAndExpireScript` / `CompareAndDeleteScript`. Previously the key was never renewed, so after the TTL a second process could receive the same machine id, and the first process's `release` deleted the new owner's key.
