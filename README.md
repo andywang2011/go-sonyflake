@@ -5,7 +5,7 @@ Sonyflake ID generator with injectable machine ID and epoch. See `lease` for Red
 ## Install
 
 ```bash
-go get github.com/andywang2011/go-sonyflake@v0.1.0
+go get github.com/andywang2011/go-sonyflake@latest
 ```
 
 ## Quick start
