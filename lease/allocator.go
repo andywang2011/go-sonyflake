@@ -4,20 +4,31 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"os"
-	"sync"
 	"time"
 )
 
 // MaxMachineID is the upper bound for allocatable machine IDs.
 const MaxMachineID = 65535
 
-// Allocator claims a process-scoped machine ID via Store.SetNX.
+// ErrLeaseLost is returned by Lease.Err once the machine-ID lease can no longer
+// be trusted: it was taken over or expired, renewal kept failing, or it was released.
+var ErrLeaseLost = errors.New("lease: machine id lease lost")
+
+// Allocator claims a process-scoped machine ID via Store.SetNX and keeps it
+// alive with periodic renewal.
 type Allocator interface {
-	// Allocate claims the first free id in 1..65535 from a random start.
-	// release deletes the lease key; it is safe to call once.
+	// Allocate claims the first free id in 1..65535 from a random start and
+	// starts renewing it every ttl/3. release stops renewal and deletes the
+	// lease key only if this process still owns it; it is safe to call more
+	// than once. Use AllocateLease to learn when the lease is lost.
 	Allocate(ctx context.Context) (id uint16, release func(), err error)
+	// AllocateLease is Allocate returning a Lease handle, so the caller can stop
+	// generating IDs (for example with sonyflake.Config.Healthy = lease.Err) as
+	// soon as the id may belong to someone else.
+	AllocateLease(ctx context.Context) (*Lease, error)
 }
 
 type allocator struct {
@@ -26,6 +37,7 @@ type allocator struct {
 	ttl       time.Duration
 	instance  string
 	randStart func() uint16
+	now       func() time.Time
 }
 
 // NewAllocator builds an Allocator. keyPrefix is formatted as prefix+id
@@ -48,6 +60,7 @@ func NewAllocator(store Store, keyPrefix string, ttl time.Duration) (Allocator, 
 		ttl:       ttl,
 		instance:  inst,
 		randStart: randomMachineStart,
+		now:       time.Now,
 	}, nil
 }
 
@@ -80,8 +93,16 @@ func randomMachineStart() uint16 {
 }
 
 func (a *allocator) Allocate(ctx context.Context) (uint16, func(), error) {
+	l, err := a.AllocateLease(ctx)
+	if err != nil {
+		return 0, nil, err
+	}
+	return l.ID(), l.Release, nil
+}
+
+func (a *allocator) AllocateLease(ctx context.Context) (*Lease, error) {
 	if a == nil || a.store == nil {
-		return 0, nil, fmt.Errorf("lease: allocator not configured")
+		return nil, fmt.Errorf("lease: allocator not configured")
 	}
 	start := a.randStart()
 	if start < 1 {
@@ -92,18 +113,12 @@ func (a *allocator) Allocate(ctx context.Context) (uint16, func(), error) {
 		key := fmt.Sprintf("%s%d", a.keyPrefix, id)
 		ok, err := a.store.SetNX(ctx, key, a.instance, a.ttl)
 		if err != nil {
-			return 0, nil, fmt.Errorf("lease: SetNX %d: %w", id, err)
+			return nil, fmt.Errorf("lease: SetNX %d: %w", id, err)
 		}
 		if !ok {
 			continue
 		}
-		var once sync.Once
-		release := func() {
-			once.Do(func() {
-				_ = a.store.Del(context.Background(), key)
-			})
-		}
-		return id, release, nil
+		return newLease(a.store, id, key, a.instance, a.ttl, a.now), nil
 	}
-	return 0, nil, fmt.Errorf("lease: no free id in 1..%d", MaxMachineID)
+	return nil, fmt.Errorf("lease: no free id in 1..%d", MaxMachineID)
 }
