@@ -37,7 +37,8 @@ func newLease(store Store, id uint16, key, owner string, ttl time.Duration, now 
 		stop:   make(chan struct{}),
 		done:   make(chan struct{}),
 	}
-	go l.renewLoop()
+	// The renew loop lives until Release; it is intentionally not tied to the caller's ctx.
+	go l.renewLoop() //nolint:contextcheck // lifetime is controlled by l.stop, not a request context
 	return l
 }
 

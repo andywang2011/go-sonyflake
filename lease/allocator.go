@@ -109,7 +109,8 @@ func (a *allocator) AllocateLease(ctx context.Context) (*Lease, error) {
 		start = 1
 	}
 	for i := 0; i < MaxMachineID; i++ {
-		id := uint16((int(start)-1+i)%MaxMachineID + 1)
+		// The modulo keeps the value in 1..MaxMachineID (65535), which fits uint16.
+		id := uint16((int(start)-1+i)%MaxMachineID + 1) //nolint:gosec // G115: bounded by the modulo above
 		key := fmt.Sprintf("%s%d", a.keyPrefix, id)
 		ok, err := a.store.SetNX(ctx, key, a.instance, a.ttl)
 		if err != nil {
@@ -118,7 +119,7 @@ func (a *allocator) AllocateLease(ctx context.Context) (*Lease, error) {
 		if !ok {
 			continue
 		}
-		return newLease(a.store, id, key, a.instance, a.ttl, a.now), nil
+		return newLease(a.store, id, key, a.instance, a.ttl, a.now), nil //nolint:contextcheck // the renew loop outlives ctx; Release stops it
 	}
 	return nil, fmt.Errorf("lease: no free id in 1..%d", MaxMachineID)
 }

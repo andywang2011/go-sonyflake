@@ -87,5 +87,8 @@ func (g *Generator) NextID() (uint64, error) {
 	if err != nil {
 		return 0, err
 	}
+	if id < 0 {
+		return 0, fmt.Errorf("sonyflake: generator returned a negative id")
+	}
 	return uint64(id), nil
 }
