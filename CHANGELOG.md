@@ -9,6 +9,17 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-12
+
+### Removed
+
+- `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` and the nested `examples/` modules (they used `replace => ../..` and a placeholder `v0.0.0`); the scenarios now live in compile-checked `Example*` functions.
+
+### Changed
+
+- `go` directive raised to 1.27.5.
+- Added `ExampleGenerator_NextID`.
+
 ## [0.3.0] - 2026-12-11
 
 ### Security
