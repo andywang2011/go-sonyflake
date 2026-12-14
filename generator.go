@@ -41,6 +41,10 @@ func (c Config) Validate() error {
 	if c.StartTime.IsZero() {
 		return errors.New("sonyflake: start time required")
 	}
+	if c.StartTime.After(time.Now()) {
+		// A start time ahead of the clock makes every elapsed time negative.
+		return errors.New("sonyflake: start time is in the future")
+	}
 	return nil
 }
 

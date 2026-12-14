@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `Config.Validate` rejects a `StartTime` in the future with a clear message; before, only the underlying library refused it, later and with an opaque error. **Behaviour change** (earlier failure).
+
 ## [0.3.2] - 2026-12-12
 
 ## [0.3.1] - 2026-12-12
