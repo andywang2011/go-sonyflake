@@ -2,30 +2,32 @@
 name: go-sonyflake-dev
 description: >-
   Modify, extend, or fix the go-sonyflake library (ID generator with injected
-  MachineID, clock-rollback handling). Use when the user asks to change
-  go-sonyflake itself or a defect is found. Not for app-side ID usage.
+  MachineID, clock-rollback handling, lease-based machine-id allocation). Use
+  when the user asks to change go-sonyflake itself or a defect is found. Not
+  for app-side ID usage.
 ---
 
-# go-sonyflake 库开发
+# Working on the go-sonyflake library
 
-事实以 [CLAUDE.md](../../../CLAUDE.md) 为单一事实源；通用规范见 `docs/GO_LIBS.md`。
+[CLAUDE.md](../../../CLAUDE.md) is the single source of truth; the general
+standard is `docs/GO_LIBS.md`.
 
 ## Hard rules
 
-- ID 位布局 / 纪元 = 破坏性变更（历史 ID 解析失效）→ CHANGELOG + major。
-- 禁读主机元数据（hostname/IP/MAC）；MachineID 由调用方注入。
-- 提醒人打 tag；不碰应用侧 go.mod。
+- A change to the ID bit layout or the epoch is breaking, because the parsing of historical IDs stops working → CHANGELOG plus a major version.
+- Never read host metadata (hostname, IP, MAC). The caller injects `MachineID`.
+- Ask the maintainer to tag; do not touch the application side's `go.mod`.
 
-## 流程
+## Procedure
 
-1. 读 [doc.go](../../../doc.go)。
-2. 实现 + 测试（唯一性、并发 `-race`、时钟回拨、MachineID 越界）。
-3. 同步 doc.go / example_test.go / CHANGELOG.md。
-4. `go build ./... && go test ./...`。
-5. 提醒打 tag。
+1. Read [doc.go](../../../doc.go).
+2. Implement, with tests: uniqueness, concurrency under `-race`, clock rollback, and an out-of-range MachineID.
+3. Keep `doc.go`, `example_test.go` and `CHANGELOG.md` in step.
+4. Run `go build ./... && go test ./...`.
+5. Ask the maintainer to tag.
 
 ## Done checklist
 
-- [ ] 位布局未变或已标 major
-- [ ] 回拨/并发有测试且 race 通过
-- [ ] CHANGELOG / example 已同步；已提醒打 tag
+- [ ] The bit layout is unchanged, or the change is marked as major
+- [ ] Rollback and concurrency are covered by tests, and `-race` passes
+- [ ] CHANGELOG and examples are in step, and a tag has been requested

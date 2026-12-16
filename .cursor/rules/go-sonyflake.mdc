@@ -1,14 +1,14 @@
 ---
-description: go-sonyflake 库修改约定（MachineID 注入，位布局是契约）
+description: Conventions for changing the go-sonyflake library (injected MachineID; the bit layout is a contract)
 globs:
   - "**/*"
 ---
 
 # go-sonyflake
 
-事实源 [CLAUDE.md](../../CLAUDE.md)；通用规范 `docs/GO_LIBS.md`。
+Source of truth: [CLAUDE.md](../../CLAUDE.md). General standard: `docs/GO_LIBS.md`.
 
-- 入口 `New(cfg) (*Generator, error)`；MachineID/纪元调用方注入，禁读主机元数据。
-- ID 位布局/纪元变更 = 破坏性 → CHANGELOG + major。
-- 测试：唯一性 + `-race` + 时钟回拨 + 越界构造失败。
-- 提醒打 tag；不碰应用侧 go.mod。
+- Entry point `New(cfg) (*Generator, error)`; the caller injects the MachineID and the epoch, and the library never reads host metadata. The `lease` subpackage claims machine IDs through a Redis-like lease.
+- A change to the ID bit layout or the epoch is breaking: CHANGELOG plus a major version.
+- Tests: uniqueness, `-race`, clock rollback, and that an out-of-range value fails construction.
+- Ask the maintainer to tag; do not touch the application side's `go.mod`.

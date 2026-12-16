@@ -1,12 +1,16 @@
-# go-sonyflake AI 开发上下文
+# go-sonyflake AI development context
 
-> 单一事实源（中文）。`AGENTS.md` 是指向本文件的符号链接。
-> 下列文件在上游 monorepo 里，不随本仓库发布：仓库总规则（monorepo 根 `AGENTS.md`）、建库/发布规范（`docs/GO_LIBS.md`）、职责索引（`GO_MODULES.md`）。
+> Single source of truth. `AGENTS.md` is a symlink to this file.
+> These files live in the upstream monorepo and are not published with this
+> repository: the repository-wide rules (monorepo root `AGENTS.md`), the library
+> authoring and release standard (`docs/GO_LIBS.md`), and the module index
+> (`GO_MODULES.md`).
 
-## 定位
+## Scope
 
-- 独立 module `github.com/andywang2011/go-sonyflake`：Sonyflake 分布式 ID 发号器。
-- 零 go-* 依赖；消费方：demo API 订单/流水号。已发布 v0.2.0。
+- Standalone module `github.com/andywang2011/go-sonyflake`: a Sonyflake distributed ID generator.
+- No go-* dependencies. Consumers: the demo APIs, for order and transaction numbers.
+- `git tag` and the CHANGELOG are authoritative for versions.
 
 ## Commands
 
@@ -15,25 +19,26 @@ go build ./... && go test ./...
 go doc .
 ```
 
-## API 概览（详见 doc.go / README）
+## API overview (see doc.go / README for detail)
 
-| 入口 | 说明 |
+| Entry point | Notes |
 |---|---|
-| `New(cfg Config) (*Generator, error)` | **`MachineID` / 纪元由调用方注入**，无读主机元数据（与上游 sonyflake 的关键差异） |
-| `generator.go` | `NextID()` 发号；时钟回拨处理 |
+| `New(cfg Config) (*Generator, error)` | **The caller injects `MachineID` and the epoch**; the library never reads host metadata — the key difference from upstream sonyflake |
+| `generator.go` | `NextID()` issues an ID and handles clock rollback |
+| `lease` subpackage | `Store` (SetNX/Del) and `NewAllocator` to claim machine IDs 1..65535 through a Redis-like lease; `AllocateLease` returns a `Lease` whose `Err` wraps `ErrLeaseLost` |
 
-## 设计约束（doc.go 为事实源）
+## Design constraints (doc.go is the source of truth)
 
-- 不读主机名/IP/MAC 生成 machine id（部署方从配置注入，避免容器环境不稳定）。
-- 无 viper/env/Fatal/单例；错误返回 `error`。
+- Never derive a machine id from the hostname, IP or MAC. The deployment injects it from configuration, which avoids the instability of container environments.
+- No viper, no environment reads, no Fatal, no singletons; errors are returned as `error`.
 
-## 改库规则
+## Rules for changing this library
 
-- ID 位布局 / 纪元变更 = 破坏性（历史 ID 解析失效）→ CHANGELOG + major。
-- 行为变更 → CHANGELOG + 提醒人打 tag；不碰应用侧 go.mod、不加 replace。
-- 测试：唯一性、并发（`-race`）、时钟回拨、MachineID 越界构造失败。
-- README 仅四段；Quick start 与 `example_test.go` 逐字一致；导出标识符英文 godoc。
+- A change to the ID bit layout or the epoch is breaking, because it invalidates the parsing of historical IDs → CHANGELOG plus a major version.
+- A behaviour change goes in the CHANGELOG, then ask the maintainer to tag. Do not touch the application side's `go.mod` and do not add a `replace`.
+- Tests: uniqueness, concurrency under `-race`, clock rollback, and that an out-of-range MachineID fails construction.
+- The README has exactly four sections; the Quick start stays word for word identical to `example_test.go`. Every exported identifier carries English godoc.
 
-## 文档索引
+## Document index
 
 [doc.go](doc.go) · [README.md](README.md) · [CHANGELOG.md](CHANGELOG.md) · example_test.go · `docs/GO_LIBS.md`
