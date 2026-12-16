@@ -1,13 +1,16 @@
 # Changelog
 
+All notable changes to this project will be documented in this file.
 
-## [0.2.1] - 2026-11-29
-
-### Added
-
-- AI agent scaffolding (CLAUDE.md, AGENTS.md, .claude skill, .agents, .cursor rule).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Documentation
+
+- Agent-context files (`CLAUDE.md` / `AGENTS.md`, `.claude/skills/*/SKILL.md`, `.cursor/rules/*.mdc`) no longer link to monorepo files that are not published with this repository; those references are now plain text. The `.cursor/rules` glob matches this repository's own files instead of a path that only exists in the monorepo.
+- The stale `0.2.1` entry no longer sits above `[Unreleased]`; it is back in release order. The preamble that sat mid-file, between `0.2.0` and `0.1.0`, is now at the top.
 
 ## [0.4.0] - 2026-12-14
 
@@ -53,6 +56,12 @@
 - Migrated to `github.com/sony/sonyflake/v2` (`sonyflake.New`, `int` machine IDs, `int64` IDs internally). Public `NextID() (uint64, error)` unchanged; `New` errors now wrap the underlying v2 error.
 
 
+## [0.2.1] - 2026-11-29
+
+### Added
+
+- AI agent scaffolding (CLAUDE.md, AGENTS.md, .claude skill, .agents, .cursor rule).
+
 ## [0.2.0] - 2026-11-07
 
 ### Breaking
@@ -70,12 +79,6 @@
 ### Changed
 
 - CI uses go-version-file; added race, staticcheck, govulncheck, golangci-lint (gosec).
-
-
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.1.0] - 2026-11-07
 
