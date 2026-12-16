@@ -37,7 +37,7 @@ go doc .
 - A change to the ID bit layout or the epoch is breaking, because it invalidates the parsing of historical IDs → CHANGELOG plus a major version.
 - A behaviour change goes in the CHANGELOG, then ask the maintainer to tag. Do not touch the application side's `go.mod` and do not add a `replace`.
 - Tests: uniqueness, concurrency under `-race`, clock rollback, and that an out-of-range MachineID fails construction.
-- The README has exactly four sections; the Quick start stays word for word identical to `example_test.go`. Every exported identifier carries English godoc.
+- The README has exactly four sections (Install / Quick start / Examples / License). The Quick start shows how an application actually calls the library and must contain no test scaffolding (no `httptest`, no fake server, no recorder); `example_test.go` carries the compiled proof, and the two no longer have to match word for word. Every exported identifier carries English godoc.
 
 ## Document index
 

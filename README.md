@@ -2,6 +2,10 @@
 
 Sonyflake ID generator with injectable machine ID and epoch. See `lease` for Redis-like machine-ID allocation.
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/andywang2011/go-sonyflake.svg)](https://pkg.go.dev/github.com/andywang2011/go-sonyflake)
+[![test](https://github.com/andywang2011/go-sonyflake/actions/workflows/test.yml/badge.svg)](https://github.com/andywang2011/go-sonyflake/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 ## Install
 
 ```bash
@@ -36,7 +40,7 @@ fmt.Println(id > 0)
 
 ## Examples
 
-Runnable, compile-checked examples live in the `example_test.go` files and render on pkg.go.dev: see `ExampleGenerator_NextID` and the other `Example*` functions. Examples that need a live server are compiled but not run.
+Runnable examples are the `Example*` functions in `example_test.go`; they compile and run with the test suite and render on [pkg.go.dev](https://pkg.go.dev/github.com/andywang2011/go-sonyflake#pkg-examples).
 
 ## License
 
